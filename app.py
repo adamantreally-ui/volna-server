@@ -28,10 +28,6 @@ def get_audio():
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
-        'impersonate': 'chrome110',
-        'http_headers': {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        },
         'extractor_args': {
             'youtubepot-bgutilhttp': {
                 'base_url': 'http://127.0.0.1:4416',
