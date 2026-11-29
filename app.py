@@ -14,7 +14,6 @@ def get_audio():
     if not query:
         return jsonify({"error": "No query provided"}), 400
 
-    # Читаем куки из переменной окружения
     cookies_content = os.environ.get('YT_COOKIES')
     cookies_path = None
 
@@ -29,6 +28,11 @@ def get_audio():
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
+        'extractor_args': {
+            'youtube': {
+                'player_client': ['default', 'mweb', 'web_safari', 'android'],
+            }
+        }
     }
 
     if cookies_path:
@@ -41,24 +45,12 @@ def get_audio():
             if 'entries' in info and len(info['entries']) > 0:
                 video = info['entries'][0]
                 
-                # 1. Пробуем взять прямую ссылку, если yt-dlp уже нашел её
                 if video.get('url'):
                     return jsonify({"url": video['url']})
                 
-                # 2. Если ссылки нет, перебираем форматы
-                audio_formats = []
-                for f in video.get('formats', []):
-                    if f.get('acodec') != 'none': # Ищем всё, где есть звук
-                        audio_formats.append(f)
-                
-                if audio_formats:
-                    # Ищем чистый звук (без видео)
-                    for af in audio_formats:
-                        if af.get('vcodec') == 'none':
-                            return jsonify({"url": af.get('url')})
-                    
-                    # Если чистого звука нет, возвращаем любой формат со звуком
-                    return jsonify({"url": audio_formats[-1].get('url')})
+                for fmt in video.get('formats', []):
+                    if fmt.get('acodec') != 'none':
+                        return jsonify({"url": fmt.get('url')})
 
             return jsonify({"error": "Not found"}), 404
             
