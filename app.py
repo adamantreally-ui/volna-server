@@ -28,17 +28,14 @@ def get_audio():
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
-        # 1. Используем curl_cffi для имитации браузера
-        'impersonate': 'chrome',
+        'impersonate': 'chrome110',
         'http_headers': {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         },
         'extractor_args': {
-            # 2. Указываем, где искать PO Token Provider
             'youtubepot-bgutilhttp': {
                 'base_url': 'http://127.0.0.1:4416',
             },
-            # 3. Принудительно используем клиенты, которые поддерживают PO Token
             'youtube': {
                 'player_client': ['mweb', 'tv', 'web_safari'],
                 'player_skip': ['webpage', 'configs'],
