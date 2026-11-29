@@ -4,13 +4,25 @@ import os
 
 app = Flask(__name__)
 
+# Получаем API-ключ из переменных окружения (чтобы клиент мог авторизоваться)
+API_KEY = os.environ.get('YTDLP_API_KEY')
+
+def check_auth(req):
+    if API_KEY and req.headers.get('X-Api-Key') != API_KEY:
+        return False
+    return True
+
 @app.route('/healthz')
 def health_check():
     return jsonify({"status": "ok"}), 200
 
-@app.route('/get_audio')
+# Эндпоинт для получения аудио
+@app.route('/audio')
 def get_audio():
-    query = request.args.get('q')
+    if not check_auth(request):
+        return jsonify({"error": "Unauthorized"}), 401
+        
+    query = request.args.get('q') or request.args.get('query')
     if not query:
         return jsonify({"error": "No query provided"}), 400
 
@@ -28,10 +40,10 @@ def get_audio():
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
+        # СЮДА МЫ ВСТАВИМ ПРОКСИ ПОЗЖЕ, КОГДА КУПИШЬ
+        # 'proxy': 'http://user:pass@ip:port',
         'extractor_args': {
-            'youtubepot-bgutilhttp': {
-                'base_url': 'http://127.0.0.1:4416',
-            },
+            'youtubepot-bgutilhttp': {'base_url': 'http://127.0.0.1:4416'},
             'youtube': {
                 'player_client': ['mweb', 'tv', 'web_safari'],
                 'player_skip': ['webpage', 'configs'],
@@ -48,7 +60,6 @@ def get_audio():
             
             if 'entries' in info and len(info['entries']) > 0:
                 video = info['entries'][0]
-                
                 if video.get('url'):
                     return jsonify({"url": video['url']})
                 
@@ -60,6 +71,17 @@ def get_audio():
             
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+# Заглушки для /search и /artist, если они нужны клиенту
+@app.route('/search')
+def search():
+    if not check_auth(request): return jsonify({"error": "Unauthorized"}), 401
+    return jsonify({"results": []}) # Клиент сам разберется
+
+@app.route('/artist')
+def artist():
+    if not check_auth(request): return jsonify({"error": "Unauthorized"}), 401
+    return jsonify({"results": []})
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8000))
