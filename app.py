@@ -14,7 +14,6 @@ def get_audio():
     if not query:
         return jsonify({"error": "No query provided"}), 400
 
-    # Читаем куки из переменной окружения
     cookies_content = os.environ.get('YT_COOKIES')
     cookies_path = None
 
@@ -29,15 +28,17 @@ def get_audio():
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
+        # 1. Используем curl_cffi для имитации браузера
+        'impersonate': 'chrome',
         'http_headers': {
-            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         },
         'extractor_args': {
-            # Явно указываем адрес нашего PO Token Provider
+            # 2. Указываем, где искать PO Token Provider
             'youtubepot-bgutilhttp': {
                 'base_url': 'http://127.0.0.1:4416',
             },
-            # Указываем комбинацию клиентов, которая чаще всего обходит защиту
+            # 3. Принудительно используем клиенты, которые поддерживают PO Token
             'youtube': {
                 'player_client': ['mweb', 'tv', 'web_safari'],
                 'player_skip': ['webpage', 'configs'],
@@ -55,11 +56,9 @@ def get_audio():
             if 'entries' in info and len(info['entries']) > 0:
                 video = info['entries'][0]
                 
-                # Пробуем взять ссылку напрямую
                 if video.get('url'):
                     return jsonify({"url": video['url']})
                 
-                # Если нет, перебираем форматы
                 for fmt in video.get('formats', []):
                     if fmt.get('acodec') != 'none':
                         return jsonify({"url": fmt.get('url')})
