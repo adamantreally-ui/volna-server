@@ -1,7 +1,12 @@
 from flask import Flask, request, jsonify
 import yt_dlp
+import os
 
 app = Flask(__name__)
+
+@app.route('/healthz')
+def health_check():
+    return jsonify({"status": "ok"}), 200
 
 @app.route('/get_audio')
 def get_audio():
@@ -9,21 +14,31 @@ def get_audio():
     if not query:
         return jsonify({"error": "No query provided"}), 400
 
+    # Читаем куки из переменной окружения
+    cookies_content = os.environ.get('YT_COOKIES')
+    cookies_path = None
+
+    if cookies_content:
+        cookies_path = 'youtube_cookies.txt'
+        with open(cookies_path, 'w') as f:
+            f.write(cookies_content)
+
     ydl_opts = {
         'format': 'bestaudio/best',
         'noplaylist': True,
         'quiet': True,
         'no_warnings': True,
-        'extract_flat': False
+        'extract_flat': False,
     }
+
+    if cookies_path:
+        ydl_opts['cookiefile'] = cookies_path
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            # Ищем первый результат по запросу
             info = ydl.extract_info(f"ytsearch1:{query}", download=False)
             if 'entries' in info and len(info['entries']) > 0:
                 video = info['entries'][0]
-                # Находим лучший аудио формат
                 for format in video.get('formats', []):
                     if format.get('acodec') != 'none' and format.get('vcodec') == 'none':
                         return jsonify({"url": format.get('url')})
@@ -33,4 +48,5 @@ def get_audio():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=10000)
+    port = int(os.environ.get('PORT', 8000))
+    app.run(host='0.0.0.0', port=port)
