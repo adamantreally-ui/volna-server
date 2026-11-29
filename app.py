@@ -4,8 +4,9 @@ import os
 
 app = Flask(__name__)
 
-# Получаем API-ключ из переменных окружения (чтобы клиент мог авторизоваться)
+# Читаем ключи из переменных окружения
 API_KEY = os.environ.get('YTDLP_API_KEY')
+PROXY_URL = os.environ.get('PROXY_URL')
 
 def check_auth(req):
     if API_KEY and req.headers.get('X-Api-Key') != API_KEY:
@@ -16,7 +17,6 @@ def check_auth(req):
 def health_check():
     return jsonify({"status": "ok"}), 200
 
-# Эндпоинт для получения аудио
 @app.route('/audio')
 def get_audio():
     if not check_auth(request):
@@ -40,8 +40,6 @@ def get_audio():
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
-        # СЮДА МЫ ВСТАВИМ ПРОКСИ ПОЗЖЕ, КОГДА КУПИШЬ
-        # 'proxy': 'http://user:pass@ip:port',
         'extractor_args': {
             'youtubepot-bgutilhttp': {'base_url': 'http://127.0.0.1:4416'},
             'youtube': {
@@ -50,6 +48,10 @@ def get_audio():
             }
         }
     }
+
+    # Включаем прокси, если он задан в настройках
+    if PROXY_URL:
+        ydl_opts['proxy'] = PROXY_URL
 
     if cookies_path:
         ydl_opts['cookiefile'] = cookies_path
@@ -72,11 +74,11 @@ def get_audio():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-# Заглушки для /search и /artist, если они нужны клиенту
+# Заглушки для клиента DeepSeek
 @app.route('/search')
 def search():
     if not check_auth(request): return jsonify({"error": "Unauthorized"}), 401
-    return jsonify({"results": []}) # Клиент сам разберется
+    return jsonify({"results": []})
 
 @app.route('/artist')
 def artist():
