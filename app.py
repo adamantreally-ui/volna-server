@@ -28,13 +28,16 @@ def get_audio():
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
-        # Указываем yt-dlp использовать локальный PO Token Provider
+        'http_headers': {
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+        },
         'extractor_args': {
             'youtubetab': {
                 'skip': ['web'],
             },
             'youtube': {
-                'player_client': ['web_safari'],
+                'player_client': ['tv', 'mweb'],
+                'player_skip': ['webpage', 'configs'],
                 'po_token_provider': 'http://127.0.0.1:4416',
             }
         }
