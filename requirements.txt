@@ -1,5 +1,4 @@
 Flask
 gunicorn
-yt-dlp[default]
+yt-dlp[default,curl-cffi]
 bgutil-ytdlp-pot-provider
-curl_cffi
