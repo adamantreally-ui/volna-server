@@ -28,9 +28,14 @@ def get_audio():
         'quiet': True,
         'no_warnings': True,
         'extract_flat': False,
+        # Указываем yt-dlp использовать локальный PO Token Provider
         'extractor_args': {
+            'youtubetab': {
+                'skip': ['web'],
+            },
             'youtube': {
-                'player_client': ['default', 'mweb', 'web_safari', 'android'],
+                'player_client': ['web_safari'],
+                'po_token_provider': 'http://127.0.0.1:4416',
             }
         }
     }
